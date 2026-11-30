@@ -4,7 +4,7 @@ $demos = demos();
 $games = [];
 foreach ($demos as $i => $d) {
     $games[] = ['@type' => 'ListItem', 'position' => $i + 1, 'item' => ['@type' => 'VideoGame', 'name' => $d['title'],
-        'url' => url('project.php?id=' . $d['slug']), 'gamePlatform' => 'Web browser', 'applicationCategory' => 'Game',
+        'url' => url(project($d['slug']) ? 'project.php?id=' . $d['slug'] : 'demos.php#' . $d['slug']), 'gamePlatform' => 'Web browser', 'applicationCategory' => 'Game',
         'description' => $d['blurb'], 'author' => ['@id' => url('#ryan')]]];
 }
 page_head([
@@ -38,10 +38,10 @@ $first = $demos[0];
             <div class="bezel__btns"><button type="button" id="bz-full">Fullscreen</button><a id="bz-open" href="<?= e($first['path']) ?>" target="_blank" rel="noopener">New tab ↗</a></div></div>
           <div class="screen" id="screen"><button class="screen__poster" type="button" aria-label="Play <?= e($first['title']) ?>"><img src="<?= e($first['poster']) ?>" alt=""><span class="btn">Press start ▶</span></button></div>
         </div>
-        <div class="arcade__info"><p id="arcade-blurb"><?= e($first['blurb']) ?></p><a class="btn" id="arcade-link" href="project.php?id=<?= e($first['slug']) ?>">Project page <span class="arr" aria-hidden="true">→</span></a></div>
+        <div class="arcade__info"><p id="arcade-blurb"><?= e($first['blurb']) ?></p><a class="btn" id="arcade-link" href="<?= project($first['slug']) ? 'project.php?id=' . e($first['slug']) : 'demos.php' ?>"<?= project($first['slug']) ? '' : ' hidden' ?>>Project page <span class="arr" aria-hidden="true">→</span></a></div>
       </section>
     </div>
   </div>
   <script type="application/json" id="demos-data"><?= json_encode(array_map(function ($d) {
-      return ['slug' => $d['slug'], 'title' => $d['title'], 'src' => $d['path'], 'poster' => $d['poster'], 'blurb' => $d['blurb']]; }, $demos), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+      return ['slug' => $d['slug'], 'title' => $d['title'], 'src' => $d['path'], 'poster' => $d['poster'], 'blurb' => $d['blurb'], 'p' => (bool) project($d['slug'])]; }, $demos), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php page_foot();

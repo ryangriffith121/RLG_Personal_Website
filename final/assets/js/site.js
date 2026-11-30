@@ -513,7 +513,7 @@
       if (title) title.textContent = `${d.title} · PICO-8`;
       if (openLink) openLink.href = d.src;
       if (blurb) blurb.textContent = d.blurb;
-      if (link) link.href = `project.php?id=${encodeURIComponent(d.slug)}`;
+      if (link) { link.href = d.p ? `project.php?id=${encodeURIComponent(d.slug)}` : 'demos.php'; link.hidden = !d.p; }   // a game whose project page was removed keeps playing
       if (play) {
         screen.innerHTML = `<iframe src="${esc(d.src)}" title="${esc(d.title)}, a playable PICO-8 cartridge" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>`;
         const f = $('iframe', screen);

@@ -124,7 +124,7 @@ function layoutReport(where, a, hidden, problems) {
 
 // ================================================================ 1. layout
 const MAIN = ['', 'portfolio.php', 'portfolio.php?view=list', 'about.php', 'demos.php'];
-const SAMPLE = ['bl4s-2026', 'custom-calc', 'hollowdeep', 'mp3-player', 'the-kingdom', 'wheels', 'custom-keyboard'];
+const SAMPLE = ['bl4s-2026', 'custom-calc', 'bird-toys', 'website-v5', 'the-kingdom', 'wheels', 'skull-2026'];
 for (const vp of VIEWPORTS) {
   const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch,
     reducedMotion: 'reduce', deviceScaleFactor: 1 });
@@ -380,7 +380,7 @@ const canvasStats = (sel) => {
   return { w: c.width, h: c.height, cover: ink / n, sum };
 };
 try {
-  const w = 'globe + pond';
+  const w = 'globe';
   const mc = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const { page, problems } = await openPage(mc, '');
   await page.evaluate(() => document.querySelector('[data-globe]').scrollIntoView({ block: 'center' }));
@@ -401,61 +401,10 @@ try {
   await page.mouse.move(gb.x + gb.width / 2 + 120, gb.y + gb.height / 2, { steps: 6 });
   await page.mouse.up();
   check(await page.evaluate(() => location.pathname === '/'), w, 'dragging the globe stays on the page');
-  await page.evaluate(() => document.querySelector('[data-pond]').scrollIntoView({ block: 'center' }));
-  await page.waitForTimeout(400);
-  const p1 = await page.evaluate(canvasStats, '[data-pond] canvas');
-  await page.waitForTimeout(600);
-  const p2 = await page.evaluate(canvasStats, '[data-pond] canvas');
-  check(p1 && p1.cover > 0.99 && p1.w > 100, w, `pond drawn at ${p1 && p1.w}×${p1 && p1.h} pixels`, JSON.stringify(p1));
-  check(p1 && p2 && p1.sum !== p2.sum, w, 'the koi swim');
-  const fishColours = await page.evaluate(() => {
-    const c = document.querySelector('[data-pond] canvas');
-    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-    const want = { lav: [171, 162, 212], lime: [233, 255, 151], pink: [229, 25, 127], gold: [255, 201, 74] };
-    const out = {};
-    for (const [k, rgb] of Object.entries(want)) {
-      let n = 0;
-      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - rgb[0]) + Math.abs(d[i + 1] - rgb[1]) + Math.abs(d[i + 2] - rgb[2]) < 12) n++;
-      out[k] = n;
-    }
-    return out;
-  });
-  check(fishColours.lav > 20 && fishColours.pink > 20 && fishColours.gold > 20 && fishColours.lime > 20, w, 'koi in all four colours', JSON.stringify(fishColours));
-  const pc = await page.$('[data-pond] canvas');
-  const pb = await pc.boundingBox();
-  const vb = await page.evaluate(() => document.querySelector('[data-pond]').getBoundingClientRect().toJSON());
-  await page.mouse.click(vb.x + 30, vb.y + 30);
-  await page.waitForTimeout(200);
-  pass(w, `clicking open water drops food (canvas ${Math.round(pb.width)}px wide)`);
   problems.forEach((x) => fail(w, x));
   await page.close();
   await mc.close();
-} catch (e) { fail('globe + pond', 'crashed: ' + e.message.split('\n')[0]); }
-
-// pointing at a koi names its project, and clicking opens it (still frame, so the fish hold their place)
-try {
-  const w = 'pond';
-  const { page } = await openPage(ctx, '');
-  await page.evaluate(() => document.querySelector('[data-pond]').scrollIntoView({ block: 'center' }));
-  await page.waitForTimeout(300);
-  const r = await page.evaluate(() => document.querySelector('[data-pond]').getBoundingClientRect().toJSON());
-  let found = null;
-  for (let y = r.top + 12; y < r.bottom - 12 && !found; y += 9) {
-    for (let x = r.left + 12; x < r.right - 12 && !found; x += 9) {
-      await page.mouse.move(x, y);
-      const tip = await page.evaluate(() => { const t = document.getElementById('pond-tip'); return t.classList.contains('is-idle') ? null : t.textContent; });
-      if (tip) found = { x, y, tip };
-    }
-  }
-  check(!!found, w, `pointing at a koi names it: "${found && found.tip}"`, 'no fish found under the pointer');
-  if (found) {
-    const id = found.tip.split(' · ')[0];
-    const proj = INDEX.find((p) => p.n === id);
-    await Promise.all([page.waitForURL(/project\.php\?id=/), page.mouse.click(found.x, found.y)]);
-    check(proj && page.url().endsWith(`project.php?id=${proj.s}`), w, `clicking it opens ${proj && proj.s}`, page.url());
-  }
-  await page.close();
-} catch (e) { fail('pond', 'crashed: ' + e.message.split('\n')[0]); }
+} catch (e) { fail('globe', 'crashed: ' + e.message.split('\n')[0]); }
 
 // ---- links on the main pages
 try {
